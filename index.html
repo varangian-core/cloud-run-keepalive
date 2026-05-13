@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cloud-run-keepalive</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      line-height: 1.6;
+      padding: 3rem 1.5rem;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: .4rem; }
+    .subtitle { color: #8b949e; margin-bottom: 2.5rem; font-size: 1rem; }
+    h2 { font-size: 1rem; font-weight: 600; color: #8b949e; text-transform: uppercase;
+         letter-spacing: .06em; margin: 2rem 0 .75rem; }
+    pre {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-size: .875rem;
+      margin-bottom: 1rem;
+    }
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    .pill {
+      display: inline-block;
+      background: #1f6feb22;
+      border: 1px solid #1f6feb55;
+      color: #58a6ff;
+      border-radius: 2rem;
+      font-size: .75rem;
+      padding: .15rem .65rem;
+      margin-bottom: 2.5rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; margin-top: .5rem; }
+    th { text-align: left; color: #8b949e; font-weight: 600;
+         border-bottom: 1px solid #30363d; padding: .5rem 0; }
+    td { padding: .5rem 0; border-bottom: 1px solid #21262d; vertical-align: top; }
+    td:first-child { color: #58a6ff; width: 40%; font-family: monospace; }
+    td:last-child { color: #8b949e; }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer { margin-top: 4rem; color: #484f58; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>cloud-run-keepalive</h1>
+    <p class="subtitle">Zero-infra keep-alive pinger for Cloud Run via Google Cloud Scheduler.</p>
+    <span class="pill">gcloud only — no containers, no servers</span>
+
+    <h2>Quick start</h2>
+    <pre><code>URI=https://your-service.run.app/healthz \
+  bash &lt;(curl -fsSL https://raw.githubusercontent.com/varangian-core/cloud-run-keepalive/main/setup-scheduler.sh)</code></pre>
+
+    <h2>Or pull the Makefile</h2>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/varangian-core/cloud-run-keepalive/main/Makefile -o Makefile
+curl -fsSL https://raw.githubusercontent.com/varangian-core/cloud-run-keepalive/main/setup-scheduler.sh -o setup-scheduler.sh
+URI=https://your-service.run.app/healthz make setup-scheduler</code></pre>
+
+    <h2>Test immediately</h2>
+    <pre><code>gcloud scheduler jobs run keep-alive-tick --location=us-east1</code></pre>
+
+    <h2>Configuration</h2>
+    <table>
+      <tr><th>Variable</th><th>Default</th><th>Description</th></tr>
+      <tr><td>URI</td><td><em>required</em></td><td>Endpoint to ping</td></tr>
+      <tr><td>JOB_NAME</td><td>keep-alive-tick</td><td>Cloud Scheduler job name</td></tr>
+      <tr><td>SCHEDULE</td><td>*/5 * * * *</td><td>Cron expression (every 5 min)</td></tr>
+      <tr><td>LOCATION</td><td>us-east1</td><td>GCP region</td></tr>
+      <tr><td>TIMEZONE</td><td>America/New_York</td><td>Scheduler timezone</td></tr>
+    </table>
+
+    <h2>How it works</h2>
+    <p style="color:#8b949e; font-size:.9rem; margin-top:.5rem">
+      Cloud Run scales to zero after inactivity — causing slow cold-starts.
+      This script creates a <a href="https://cloud.google.com/scheduler">Google Cloud Scheduler</a>
+      job that sends a GET request to your endpoint on a cron schedule,
+      keeping the instance warm. Free tier covers up to 3 jobs/month.
+    </p>
+
+    <footer>
+      <a href="https://github.com/varangian-core/cloud-run-keepalive">github.com/varangian-core/cloud-run-keepalive</a>
+    </footer>
+  </div>
+</body>
+</html>
